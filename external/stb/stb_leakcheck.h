@@ -23,21 +23,66 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stddef.h>
+
+// Align the first member so the compiler also pads the header's size.
+#if defined(_MSC_VER)
+   #if defined(_WIN64)
+      #define _STB_LEAKCHECK_ALIGN __declspec(align(16))
+   #else
+      #define _STB_LEAKCHECK_ALIGN __declspec(align(8))
+   #endif
+#elif defined(__GNUC__) || defined(__clang__)
+   #if defined(_WIN32) && !defined(_WIN64)
+      // The 32-bit Windows CRT guarantees 8-byte allocation alignment.
+      #define _STB_LEAKCHECK_ALIGN __attribute__((aligned(8)))
+   #else
+      // The default excludes extended SIMD alignments from compiler flags.
+      #define _STB_LEAKCHECK_ALIGN __attribute__((aligned))
+   #endif
+#elif defined(__cplusplus) && __cplusplus >= 201103L
+   #define _STB_LEAKCHECK_ALIGN alignas(max_align_t)
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+   #define _STB_LEAKCHECK_ALIGN _Alignas(max_align_t)
+#else
+   typedef union {
+      long double number;
+      void *pointer;
+      void (*function)(void);
+      #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L
+      long long integer;
+      #endif
+   } stb_leakcheck_max_align;
+   #define _STB_LEAKCHECK_ALIGN
+   #define _STB_LEAKCHECK_USE_ALIGN_UNION
+#endif
+
 typedef struct malloc_info stb_leakcheck_malloc_info;
 
 struct malloc_info
 {
-   const char *file;
+   _STB_LEAKCHECK_ALIGN const char *file;
    int line;
    size_t size;
    stb_leakcheck_malloc_info *next,*prev;
+   #if defined(_STB_LEAKCHECK_USE_ALIGN_UNION)
+   stb_leakcheck_max_align alignment;
+   #endif
 };
+
+#undef _STB_LEAKCHECK_ALIGN
+#undef _STB_LEAKCHECK_USE_ALIGN_UNION
+
+#define _STB_LEAKCHECK_SIZE(sz) (sizeof(stb_leakcheck_malloc_info) + (sz))
+#define _STB_LEAKCHECK_DATA(mi) ((void *) ((stb_leakcheck_malloc_info *) (mi) + 1))
+#define _STB_LEAKCHECK_HEADER(ptr) ((stb_leakcheck_malloc_info *) (ptr) - 1)
 
 static stb_leakcheck_malloc_info *mi_head;
 
 void *stb_leakcheck_malloc(size_t sz, const char *file, int line)
 {
-   stb_leakcheck_malloc_info *mi = (stb_leakcheck_malloc_info *) malloc(sz + sizeof(*mi));
+   stb_leakcheck_malloc_info *mi;
+   if (sz > (size_t) -1 - _STB_LEAKCHECK_SIZE(0)) return NULL;
+   mi = (stb_leakcheck_malloc_info *) malloc(_STB_LEAKCHECK_SIZE(sz));
    if (mi == NULL) return mi;
    mi->file = file;
    mi->line = line;
@@ -47,7 +92,7 @@ void *stb_leakcheck_malloc(size_t sz, const char *file, int line)
    mi->prev = NULL;
    mi->size = (int) sz;
    mi_head = mi;
-   return mi+1;
+   return _STB_LEAKCHECK_DATA(mi);
 }
 
 void *stb_leakcheck_calloc(size_t nelem, size_t sz, const char *file, int line)
@@ -62,7 +107,7 @@ void *stb_leakcheck_calloc(size_t nelem, size_t sz, const char *file, int line)
 void stb_leakcheck_free(void *ptr)
 {
    if (ptr != NULL) {
-      stb_leakcheck_malloc_info *mi = (stb_leakcheck_malloc_info *) ptr - 1;
+      stb_leakcheck_malloc_info *mi = _STB_LEAKCHECK_HEADER(ptr);
       mi->size = ~mi->size;
       #ifndef STB_LEAKCHECK_SHOWALL
       if (mi->prev == NULL) {
@@ -85,7 +130,7 @@ void *stb_leakcheck_realloc(void *ptr, size_t sz, const char *file, int line)
       stb_leakcheck_free(ptr);
       return NULL;
    } else {
-      stb_leakcheck_malloc_info *mi = (stb_leakcheck_malloc_info *) ptr - 1;
+      stb_leakcheck_malloc_info *mi = _STB_LEAKCHECK_HEADER(ptr);
       if (sz <= mi->size)
          return ptr;
       else {
@@ -111,16 +156,16 @@ static void stblkck_internal_print(const char *reason, stb_leakcheck_malloc_info
    // without "long long" don't support 64-bit targets either, so here's the
    // compromise:
    #if _MSC_VER < 1400 // before VS 2005
-      fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %8d bytes at %p\n", reason, mi->file, mi->line, (int)mi->size, (void*)(mi+1));
+      fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %8d bytes at %p\n", reason, mi->file, mi->line, (int)mi->size, _STB_LEAKCHECK_DATA(mi));
    #else
-      fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %16lld bytes at %p\n", reason, mi->file, mi->line, (long long)mi->size, (void*)(mi+1));
+      fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %16lld bytes at %p\n", reason, mi->file, mi->line, (long long)mi->size, _STB_LEAKCHECK_DATA(mi));
    #endif
 #else
    // Assume we have %zd on other targets.
    #ifdef __MINGW32__
-      __mingw_fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %zd bytes at %p\n", reason, mi->file, mi->line, mi->size, (void*)(mi+1));
+      __mingw_fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %zd bytes at %p\n", reason, mi->file, mi->line, mi->size, _STB_LEAKCHECK_DATA(mi));
    #else
-      fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %zd bytes at %p\n", reason, mi->file, mi->line, mi->size, (void*)(mi+1));
+      fprintf(STB_LEAKCHECK_OUTPUT_PIPE, "%s: %s (%4d): %zd bytes at %p\n", reason, mi->file, mi->line, mi->size, _STB_LEAKCHECK_DATA(mi));
    #endif
 #endif
 }
@@ -142,6 +187,10 @@ void stb_leakcheck_dumpmem(void)
    }
    #endif
 }
+
+#undef _STB_LEAKCHECK_SIZE
+#undef _STB_LEAKCHECK_DATA
+#undef _STB_LEAKCHECK_HEADER
 #endif // STB_LEAKCHECK_IMPLEMENTATION
 
 #if !defined(INCLUDE_STB_LEAKCHECK_H) || !defined(malloc)
