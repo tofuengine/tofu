@@ -118,8 +118,15 @@ int luaX_tofunction(lua_State *L, int idx)
 
 #if defined(_LUAX_RTTI)
 typedef struct luaX_Object_s {
+    const void *tag;
     int type;
 } luaX_Object;
+
+// This acts as an unique (magic) identifier for the `luaX_Object` type. It is
+// used to check if a userdata is a valid `luaX_Object` instance. Being the address
+// of a static variable, it is guaranteed to be unique and stable across the
+// whole program.
+static const void *const _object_tag = NULL;
 #else   /* defined(_LUAX_RTTI) */
 typedef void *luaX_Object;
 #endif  /* defined(_LUAX_RTTI) */
@@ -134,57 +141,64 @@ typedef void *luaX_Object;
 
 void *luaX_newobject(lua_State *L, size_t size, const void *state, int type, const char *metatable)
 {
+#if defined(LUAX_DEFENSIVE_CHECKS)
+    if (size > SIZE_MAX - LUAX_OBJECT_SIZE(0)) {
+        luaL_error(L, "object is too large");
+        return NULL;
+    }
+#endif  /* defined(LUAX_DEFENSIVE_CHECKS) */
     luaX_Object *object = (luaX_Object *)lua_newuserdatauv(L, LUAX_OBJECT_SIZE(size), 0); // No uservalues requested.
 #if defined(_LUAX_RTTI)
     *object = (luaX_Object){
+            .tag = &_object_tag,
             .type = type
         };
 #endif  /* defined(_LUAX_RTTI) */
-    luaL_setmetatable(L, metatable);
     void *self = LUAX_OBJECT_SELF(object);
     memcpy(self, state, size);
+    luaL_setmetatable(L, metatable);
     return self;
 }
 
 int luaX_isobject(lua_State *L, int idx, int type)
 {
-    const luaX_Object *object = (const luaX_Object *)lua_touserdata(L, idx); // `lua_touserdata` returns NULL if not userdata!
-    if (!object) {
-#if defined(DEBUG)
-        return luaL_error(L, "object at argument #%d is null", idx), 0;
-#else   /* defined(DEBUG) */
-        return 0;
-#endif  /* defined(DEBUG) */
-    }
+    const luaX_Object *object = (const luaX_Object *)lua_touserdata(L, idx);
 #if defined(_LUAX_RTTI)
-    return object->type == type;
-#else   /* defined(_LUAX_RTTI) */
+#if defined(LUAX_DEFENSIVE_CHECKS)
+    if (!object || lua_rawlen(L, idx) < sizeof(*object)) {
+        return 0;
+    }
+#endif  /* defined(LUAX_DEFENSIVE_CHECKS) */
+    const void *tag = &_object_tag;
+    // Compare bytes before interpreting foreign userdata as a pointer value.
+    if (memcmp(&object->tag, &tag, sizeof(tag)) != 0 || object->type != type) {
+        return 0;
+    }
     return 1;
+#else   /* defined(_LUAX_RTTI) */
+    // Without RTTI, we can't check the type, so we just check if it's a userdata.
+    return object != NULL;
 #endif  /* defined(_LUAX_RTTI) */
 }
 
 void *luaX_toobject(lua_State *L, int idx, int type)
 {
+    // !!! Heads-up !!! We don't check and test if the object is a valid
+    // `luaX_Object` instance, because this function is meant to be used in a
+    // context where the object has already been validated (e.g. by
+    // `luaX_isobject()`). This is a performance optimization, as it avoids
+    // redundant checks in critical code paths.
+
     luaX_Object *object = (luaX_Object *)lua_touserdata(L, idx);
-    if (!object) {
-#if defined(DEBUG)
-        return luaL_error(L, "object at argument #%d is null", idx), NULL;
-#else   /* defined(DEBUG) */
+    void *self = object ? LUAX_OBJECT_SELF(object) : NULL;
+    if (!self) {
+#if defined(LUAX_RUNTIME_CHECKS)
+        luaL_error(L, "object at index #%d is null", idx);
+#endif  /* defined(LUAX_RUNTIME_CHECKS) */
         return NULL;
-#endif  /* defined(DEBUG) */
     }
 
-#if defined(_LUAX_RTTI)
-    if (object->type != type) {
-#if defined(DEBUG)
-        return luaL_error(L, "object at argument #%d has wrong type (expected %d, actual %d)", idx, type, object->type), NULL;
-#else   /* defined(DEBUG) */
-        return NULL;
-#endif  /* defined(DEBUG) */
-    }
-#endif  /* defined(_LUAX_RTTI) */
-
-    return LUAX_OBJECT_SELF(object);
+    return self;
 }
 
 void luaX_stackdump(lua_State *L, const char* func, int line)
