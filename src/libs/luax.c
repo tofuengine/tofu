@@ -117,16 +117,22 @@ int luaX_tofunction(lua_State *L, int idx)
 }
 
 #if defined(_LUAX_RTTI)
-typedef struct luaX_Object_s {
-    const void *tag;
-    int type;
-} luaX_Object;
+// The header is for a `luaX_Object` instance is the ASCII representation of the
+// string "LX" (i.e. `0x4C58`), which is used to identify the object as a valid
+// instance of `luaX_Object`. The second half of the header is the type of the
+// object, which is an integer value that can be used to identify the type of
+// the object at runtime.
+#define _LUAX_OBJECT_MAGIC UINT16_C(0x4C58)
 
-// This acts as an unique (magic) identifier for the `luaX_Object` type. It is
-// used to check if a userdata is a valid `luaX_Object` instance. Being the address
-// of a static variable, it is guaranteed to be unique and stable across the
-// whole program.
-static const void *const _object_tag = NULL;
+typedef union luaX_Object_Type_u { // Packing the type into a 32-bit value allows for faster comparisons and checks.
+    uint16_t parts[2];
+    uint32_t value;
+} luaX_Object_Type_t;
+
+typedef struct luaX_Object_s {
+    luaX_Object_Type_t type;
+    union { LUAI_MAXALIGN; } u; // Keep the payload after this header aligned like Lua userdata.
+} luaX_Object;
 #else   /* defined(_LUAX_RTTI) */
 typedef void *luaX_Object;
 #endif  /* defined(_LUAX_RTTI) */
@@ -150,8 +156,9 @@ void *luaX_newobject(lua_State *L, size_t size, const void *state, int type, con
     luaX_Object *object = (luaX_Object *)lua_newuserdatauv(L, LUAX_OBJECT_SIZE(size), 0); // No uservalues requested.
 #if defined(_LUAX_RTTI)
     *object = (luaX_Object){
-            .tag = &_object_tag,
-            .type = type
+            .type = (luaX_Object_Type_t){
+                .parts = { _LUAX_OBJECT_MAGIC, (int16_t)type }
+            }
         };
 #endif  /* defined(_LUAX_RTTI) */
     void *self = LUAX_OBJECT_SELF(object);
@@ -169,9 +176,10 @@ int luaX_isobject(lua_State *L, int idx, int type)
         return 0;
     }
 #endif  /* defined(LUAX_DEFENSIVE_CHECKS) */
-    const void *tag = &_object_tag;
-    // Compare bytes before interpreting foreign userdata as a pointer value.
-    if (memcmp(&object->tag, &tag, sizeof(tag)) != 0 || object->type != type) {
+    const luaX_Object_Type_t expected = (luaX_Object_Type_t){
+            .parts = { _LUAX_OBJECT_MAGIC, (uint16_t)type }
+        };
+    if (object->type.value != expected.value) {
         return 0;
     }
     return 1;
