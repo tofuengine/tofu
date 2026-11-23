@@ -134,7 +134,7 @@ typedef struct luaX_Object_s {
     union { LUAI_MAXALIGN; } u; // Keep the payload after this header aligned like Lua userdata.
 } luaX_Object;
 #else   /* defined(_LUAX_RTTI) */
-typedef void *luaX_Object;
+typedef void luaX_Object;
 #endif  /* defined(_LUAX_RTTI) */
 
 #if defined(_LUAX_RTTI)
