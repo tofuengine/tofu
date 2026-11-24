@@ -192,8 +192,8 @@ typedef struct luaX_String_s {
     #define LUAX_ENUM(L, idx, ids)                (!LUAX_IS_ENUM((L), (idx)) ? luaL_error((L), "argument #%d has wrong type", (idx)), 0 : luaX_toenum((L), (idx), (ids)))
     #define LUAX_TABLE(L, idx)                    (!LUAX_IS_TABLE((L), (idx)) ? luaL_error((L), "argument #%d has wrong type", (idx)), LUAX_NIL_TABLE : luaX_totable((L), (idx)))
     #define LUAX_USERDATA(L, idx)                 (!LUAX_IS_USERDATA((L), (idx)) ? luaL_error((L), "argument #%d has wrong type", (idx)), NULL : lua_touserdata((L), (idx)))
-    #define LUAX_OBJECT(l, idx, t)                (!LUAX_IS_OBJECT((l), (idx), (t)) ? luaL_error((l), "argument #%d has wrong type (expected #%d)", (idx), (t)), NULL : luaX_toobject((l), (idx), (t)))
-    #define LUAX_FUNCTION(l, idx)                 (!LUAX_IS_FUNCTION((l), (idx)) ? luaL_error((l), "argument #%d has wrong type", (idx)), LUAX_NIL_FUNCTION : luaX_tofunction((l), (idx)))
+    #define LUAX_OBJECT(L, idx, t)                (!LUAX_IS_OBJECT((L), (idx), (t)) ? luaL_error((L), "argument #%d has wrong type (expected #%d)", (idx), (t)), NULL : luaX_toobject((L), (idx), (t)))
+    #define LUAX_FUNCTION(L, idx)                 (!LUAX_IS_FUNCTION((L), (idx)) ? luaL_error((L), "argument #%d has wrong type", (idx)), LUAX_NIL_FUNCTION : luaX_tofunction((L), (idx)))
 #else   /* defined(LUAX_RUNTIME_CHECKS) */
     #define LUAX_BOOLEAN(L, idx)                  (lua_toboolean((L), (idx)))
     #define LUAX_INTEGER(L, idx)                  (lua_tointeger((L), (idx)))
@@ -207,8 +207,8 @@ typedef struct luaX_String_s {
     #define LUAX_ENUM(L, idx, ids)                (luaX_toenum((L), (idx), (ids)))
     #define LUAX_TABLE(L, idx)                    (luaX_totable((L), (idx)))
     #define LUAX_USERDATA(L, idx)                 (lua_touserdata((L), (idx)))
-    #define LUAX_OBJECT(l, idx, t)                (luaX_toobject((L), (idx), (t)))
-    #define LUAX_FUNCTION(l, idx)                 (luaX_tofunction((L), (idx)))
+    #define LUAX_OBJECT(L, idx, t)                (luaX_toobject((L), (idx), (t)))
+    #define LUAX_FUNCTION(L, idx)                 (luaX_tofunction((L), (idx)))
 #endif  /* defined(LUAX_RUNTIME_CHECKS) */
 
 #define LUAX_OPTIONAL_BOOLEAN(L, idx, def)                  (lua_isnoneornil((L), (idx)) ? (def) : LUAX_BOOLEAN((L), (idx)))
@@ -223,8 +223,8 @@ typedef struct luaX_String_s {
 #define LUAX_OPTIONAL_ENUM(L, idx, ids, def)                (lua_isnoneornil((L), (idx)) ? (def) : LUAX_ENUM((L), (idx), (ids)))
 #define LUAX_OPTIONAL_TABLE(L, idx, def)                    (lua_isnoneornil((L), (idx)) ? (def) : LUAX_TABLE((L), (idx)))
 #define LUAX_OPTIONAL_USERDATA(L, idx, def)                 (lua_isnoneornil((L), (idx)) ? (def) : LUAX_USERDATA((L), (idx)))
-#define LUAX_OPTIONAL_OBJECT(l, idx, t, def)                (lua_isnoneornil((L), (idx)) ? (def) : LUAX_OBJECT((L), (idx), (t)))
-#define LUAX_OPTIONAL_FUNCTION(l, idx, def)                 (lua_isnoneornil((L), (idx)) ? (def) : LUAX_FUNCTION((L), (idx)))
+#define LUAX_OPTIONAL_OBJECT(L, idx, t, def)                (lua_isnoneornil((L), (idx)) ? (def) : LUAX_OBJECT((L), (idx), (t)))
+#define LUAX_OPTIONAL_FUNCTION(L, idx, def)                 (lua_isnoneornil((L), (idx)) ? (def) : LUAX_FUNCTION((L), (idx)))
 
 // The following macros offers a simple way to check and validate if the Lua's
 // VM stack is corrupted/unbalanced.
