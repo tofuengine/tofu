@@ -138,22 +138,22 @@ typedef void luaX_Object;
 #endif  /* defined(_LUAX_RTTI) */
 
 #if defined(_LUAX_RTTI)
-    #define LUAX_OBJECT_SIZE(s)     (sizeof(luaX_Object) + (s))
-    #define LUAX_OBJECT_SELF(o)     ((void *)((luaX_Object *)(o) + 1))
+    #define _LUAX_OBJECT_SIZE(s)     (sizeof(luaX_Object) + (s))
+    #define _LUAX_OBJECT_SELF(o)     ((void *)((luaX_Object *)(o) + 1))
 #else   /* defined(_LUAX_RTTI) */
-    #define LUAX_OBJECT_SIZE(s)     (s)
-    #define LUAX_OBJECT_SELF(o)     ((void *)(o))
+    #define _LUAX_OBJECT_SIZE(s)     (s)
+    #define _LUAX_OBJECT_SELF(o)     ((void *)(o))
 #endif  /* defined(_LUAX_RTTI) */
 
 void *luaX_newobject(lua_State *L, size_t size, const void *state, int type, const char *metatable)
 {
 #if defined(LUAX_DEFENSIVE_CHECKS)
-    if (size > SIZE_MAX - LUAX_OBJECT_SIZE(0)) {
+    if (size > SIZE_MAX - _LUAX_OBJECT_SIZE(0)) {
         luaL_error(L, "object is too large");
         return NULL;
     }
 #endif  /* defined(LUAX_DEFENSIVE_CHECKS) */
-    luaX_Object *object = (luaX_Object *)lua_newuserdatauv(L, LUAX_OBJECT_SIZE(size), 0); // No uservalues requested.
+    luaX_Object *object = (luaX_Object *)lua_newuserdatauv(L, _LUAX_OBJECT_SIZE(size), 0); // No uservalues requested.
 #if defined(_LUAX_RTTI)
     *object = (luaX_Object){
             .type = (luaX_Object_Type_t){
@@ -161,7 +161,7 @@ void *luaX_newobject(lua_State *L, size_t size, const void *state, int type, con
             }
         };
 #endif  /* defined(_LUAX_RTTI) */
-    void *self = LUAX_OBJECT_SELF(object);
+    void *self = _LUAX_OBJECT_SELF(object);
     memcpy(self, state, size);
     luaL_setmetatable(L, metatable);
     return self;
@@ -198,7 +198,7 @@ void *luaX_toobject(lua_State *L, int idx, int type)
     // redundant checks in critical code paths.
 
     luaX_Object *object = (luaX_Object *)lua_touserdata(L, idx);
-    void *self = object ? LUAX_OBJECT_SELF(object) : NULL;
+    void *self = object ? _LUAX_OBJECT_SELF(object) : NULL;
     if (!self) {
 #if defined(LUAX_RUNTIME_CHECKS)
         luaL_error(L, "object at index #%d is null", idx);
