@@ -59,19 +59,31 @@ https://stackoverflow.com/questions/32673835/how-do-i-create-a-lua-module-inside
 
 int luaX_isinrangei(lua_State *L, int idx, lua_Integer min, lua_Integer max)
 {
-    lua_Integer n = lua_tointeger(L, idx);
+    int isnum = 0;
+    lua_Integer n = lua_tointegerx(L, idx, &isnum);
+    if (!isnum) {
+        return 0;
+    }
     return n >= min && n <= max;
 }
 
 int luaX_isinrangeu(lua_State *L, int idx, lua_Unsigned min, lua_Unsigned max)
 {
-    lua_Unsigned n = (lua_Unsigned)lua_tointeger(L, idx);
+    int isnum = 0;
+    lua_Unsigned n = (lua_Unsigned)lua_tointegerx(L, idx, &isnum);
+    if (!isnum) {
+        return 0;
+    }
     return n >= min && n <= max;
 }
 
 int luaX_isinrangen(lua_State *L, int idx, lua_Number min, lua_Number max)
 {
-    lua_Number n = lua_tonumber(L, idx);
+    int isnum = 0;
+    lua_Number n = lua_tonumberx(L, idx, &isnum);
+    if (!isnum) {
+        return 0;
+    }
     return n >= min && n <= max;
 }
 
