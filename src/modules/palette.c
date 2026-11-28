@@ -103,6 +103,7 @@ static int palette_new_0_1o(lua_State *L)
     return 1;
 }
 
+#if !defined(LUAX_ARITY_OVERLOAD_ONLY)
 static int palette_new_1n_1o(lua_State *L)
 {
     LUAX_SIGNATURE_BEGIN(L)
@@ -195,6 +196,7 @@ static int palette_new_1o_1o(lua_State *L)
 
     return 1;
 }
+#endif  /* defined(LUAX_ARITY_OVERLOAD_ONLY) */
 
 static int palette_new_3nnn_1o(lua_State *L)
 {
@@ -237,9 +239,11 @@ static int palette_new_v_1o(lua_State *L)
 {
     LUAX_OVERLOAD_BEGIN(L)
         LUAX_OVERLOAD_BY_ARITY(palette_new_0_1o, 0)
+#if !defined(LUAX_ARITY_OVERLOAD_ONLY)
         LUAX_OVERLOAD_BY_TYPES(palette_new_1n_1o, LUA_TNUMBER)
         LUAX_OVERLOAD_BY_TYPES(palette_new_1t_1o, LUA_TTABLE)
         LUAX_OVERLOAD_BY_TYPES(palette_new_1o_1o, LUA_TOBJECT)
+#endif  /* defined(LUAX_ARITY_OVERLOAD_ONLY) */
         LUAX_OVERLOAD_BY_ARITY(palette_new_3nnn_1o, 3)
     LUAX_OVERLOAD_END
 }

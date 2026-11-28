@@ -261,6 +261,7 @@ static int program_color_6onnnnN_0(lua_State *L)
     return 0;
 }
 
+#if !defined(LUAX_ARITY_OVERLOAD_ONLY)
 static int program_shift_3otN_0(lua_State *L)
 {
     LUAX_SIGNATURE_BEGIN(L)
@@ -302,12 +303,17 @@ static int program_shift_4onnN_0(lua_State *L)
 
     return 0;
 }
+#endif  /* defined(LUAX_ARITY_OVERLOAD_ONLY) */
 
 static int program_shift_v_0(lua_State *L)
 {
     LUAX_OVERLOAD_BEGIN(L)
         LUAX_OVERLOAD_BY_ARITY(program_shift_3otN_0, 2)
-        LUAX_OVERLOAD_BY_ARITY(program_shift_4onnN_0, 3)
+#if !defined(LUAX_ARITY_OVERLOAD_ONLY)
+        LUAX_OVERLOAD_BY_TYPES(program_shift_3otN_0, LUA_TOBJECT, LUA_TTABLE, LUA_TNUMBER)
+        LUAX_OVERLOAD_BY_TYPES(program_shift_4onnN_0, LUA_TOBJECT, LUA_TNUMBER, LUA_TNUMBER)
+#endif  /* defined(LUAX_ARITY_OVERLOAD_ONLY) */
+        LUAX_OVERLOAD_BY_ARITY(program_shift_4onnN_0, 4)
     LUAX_OVERLOAD_END
 }
 
