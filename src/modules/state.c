@@ -149,10 +149,10 @@ static int state_recall_2os_0(lua_State *L)
     const char *id = LUAX_STRING(L, 2);
 
     if (!GL_context_recall(self->context, id)) {
-        lua_pushnil(L);
+        return luaL_error(L, "can't recall state `%s`", id); // FIXME: should we return a boolean instead of throwing an error?
     }
 
-    return 1;
+    return 0;
 }
 
 static int state_forget_2oS_0(lua_State *L)
