@@ -90,7 +90,7 @@ static int controller_from_id_1N_1o(lua_State *L)
 
     Input_Controller_t *controller = Input_get_controller(input, id);
     if (!controller) {
-        return luaL_error(L, "can't find controller `%lu`", id);
+        return luaL_error(L, "can't find controller `%d`", (int)id); // LuaL doesn't support `size_t` formatting.
     }
 
     Controller_Object_t *self = (Controller_Object_t *)udt_newobject(L, sizeof(Controller_Object_t), &(Controller_Object_t){
