@@ -435,12 +435,14 @@ int luaX_hassignature(lua_State *L, const int signature[])
 
     int idx = 1; // Lua's stack isn't zero-based.
     for (int i = 0; signature[i] != LUA_TEOD; ++i) {
-        if (i == argc) { // Actual arguments are fewer than signature's formal ones. Bail out as not matching!
+        // The `signature` array as AT LEAST one element (that is the `LUA_TEOD` sentinel). So, if `i` matches
+        // `argc`, it means the actual arguments are fewer than the signature's formal ones. Bail out!
+        if (i == argc) {
             return 0;
         }
         int type = signature[i];
         int actual_type = lua_type(L, idx++);
-        if (actual_type != type && type != LUA_TANY) { // Non matching argument! Bail out as not matching!
+        if (actual_type != type && type != LUA_TANY) { // First non-matching argument! Bail out!
             return 0;
         }
         ++matched;
