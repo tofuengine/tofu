@@ -344,8 +344,8 @@ static int image_remap_2ot_0(lua_State *L)
 
     lua_pushnil(L);
     while (lua_next(L, shifting_table)) {
-        GL_Pixel_t from = (GL_Pixel_t)LUAX_UNSIGNED(L, -2);
-        GL_Pixel_t to = (GL_Pixel_t)LUAX_UNSIGNED(L, -1);
+        GL_Pixel_t from = (GL_Pixel_t)LUAX_UNSIGNED_RANGE(L, -2, 0, GL_PALETTE_LAST_INDEX);
+        GL_Pixel_t to = (GL_Pixel_t)LUAX_UNSIGNED_RANGE(L, -1, 0, GL_PALETTE_LAST_INDEX);
 
         shifting[from] = to;
 
