@@ -360,7 +360,7 @@ static int state_transparent_3onb_0(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TBOOLEAN)
     LUAX_SIGNATURE_END
     State_Object_t *self = (State_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_STATE);
-    GL_Pixel_t index = (GL_Pixel_t)LUAX_UNSIGNED_RANGE(L, 2, 0, GL_PALETTE_MAX_COLORS - 1);
+    GL_Pixel_t index = (GL_Pixel_t)LUAX_UNSIGNED_RANGE(L, 2, 0, GL_PALETTE_LAST_INDEX);
     GL_Bool_t transparent = LUAX_BOOLEAN(L, 3) ? GL_BOOL_TRUE : GL_BOOL_FALSE;
 
     GL_context_set_transparent(self->context, &index, &transparent, 1);
