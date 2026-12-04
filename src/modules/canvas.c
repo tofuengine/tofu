@@ -342,11 +342,17 @@ static int canvas_polyline_3otn_0(lua_State *L)
 
     GL_Point_t *vertices = _fetch(L, vertices_table);
 
+#if defined(TOFU_CORE_DEFENSIVE_CHECKS)
     size_t count = arrlenu(vertices);
     if (count < 2) {
         // TODO: free vertices!
         return luaL_error(L, "polyline requires al least 2 points (provided %d)", count);
     }
+    if (count % 2 != 0) {
+        arrfree(vertices);
+        return luaL_error(L, "polyline requires an even number of coordinates (provided %d)", count);
+    }
+#endif /* defined(TOFU_CORE_DEFENSIVE_CHECKS) */
 
     GL_context_polyline(self->context, vertices, count, index);
 
