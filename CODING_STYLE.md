@@ -441,6 +441,8 @@ This need a special care and attention, but permits to avoid an intermediate int
 
 > This, of course, requires that the enumeration starts from `0` and proceeds incrementally w/o any "hole".
 
+**NOTE:** the identifier of the enumerated type is a *singular* noun, as it represent the type of a variable. It can be potentially plural only in case the enumeration is used to represent a *set* of values (e.g. `Input_Controller_Buttons_t`) combined as flags/bitmask.
+
 ### Hybrid Modules
 
 Since it's inception it has been possible to define Lua modules in an "hybrid" fashion, i.e. there could be a Lua file defining part of the module along with a C99 counterpart.
