@@ -72,7 +72,9 @@ Every sub-system should use a macro with identifier `TOFU_<module-name>_DEBUG_EN
 
 In addition the macro `TOFU_CORE_VERBOSE_DEBUG` is used to wrap the log information for the APIs that are more frequent in use (e.g. the loading system) and when enabled can hinder the performance significantly.
 
-The `TOFU_CORE_DEFENSIVE_CHECKS` macro, otherwise, enables arguments checking in some selected functions. This is something that should be enabled only in the `DEBUG` build as arguments should not need any check once the "contract" between caller and callee is respected (and we tend to prefer that it should be the caller to ensure arguments coherence, for example for pointers).
+The `TOFU_CORE_DEFENSIVE_CHECKS` macro, on the other hand, enables arguments checking in some selected functions. We conventionally perform this check only in functions that relies on run-time dependent arguments (e.g a table of vertices for a polyline). This is something that should be enabled only in the `DEBUG` build as arguments should not need any check once the "contract" between caller and callee is respected (and we tend to prefer that it should be the caller to ensure arguments coherence, for example for pointers).
+
+> Note: run-time errors are of course enabled also in the `RELEASE` build of the game engine, for example to trap all those cases where the engine is used in a wrong way (e.g. trying to load a non-existing file). This is different from the *defensive checks* that are meant to check for arguments that are passed to a function that are not coherent with the function's contract.
 
 ## Type Definitions
 
