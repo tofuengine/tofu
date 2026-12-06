@@ -361,6 +361,18 @@ static int canvas_polyline_3otn_0(lua_State *L)
     return 0;
 }
 
+typedef enum _Draw_Mode_e {
+    DRAW_MODE_FILL,
+    DRAW_MODE_STROKE,
+    _Draw_Mode_t_CountOf,
+} _Draw_Mode_t;
+
+static const char *_draw_modes[_Draw_Mode_t_CountOf + 1] = {
+    "fill",
+    "stroke",
+    NULL
+};
+
 static int canvas_triangle_9osnnnnnnn_0(lua_State *L)
 {
     LUAX_SIGNATURE_BEGIN(L)
@@ -375,7 +387,7 @@ static int canvas_triangle_9osnnnnnnn_0(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
     LUAX_SIGNATURE_END
     const Canvas_Object_t *self = (const Canvas_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_CANVAS);
-    const char *mode = LUAX_STRING(L, 2);
+    _Draw_Mode_t mode = LUAX_ENUM(L, 2, _draw_modes);
     int x0 = LUAX_INTEGER(L, 3);
     int y0 = LUAX_INTEGER(L, 4);
     int x1 = LUAX_INTEGER(L, 5);
@@ -384,7 +396,7 @@ static int canvas_triangle_9osnnnnnnn_0(lua_State *L)
     int y2 = LUAX_INTEGER(L, 8);
     GL_Pixel_t index = (GL_Pixel_t)LUAX_UNSIGNED_RANGE(L, 9, 0, GL_PALETTE_LAST_INDEX);
 
-    if (mode[0] == 'f') {
+    if (mode == DRAW_MODE_FILL) {
         GL_context_filled_triangle(self->context,
             (GL_Point_t){ .x = x0, .y = y0 }, (GL_Point_t){ .x = x1, .y = y1 }, (GL_Point_t){ .x = x2, .y = y2 },
             index);
@@ -412,14 +424,14 @@ static int canvas_rectangle_7osnnnnn_0(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
     LUAX_SIGNATURE_END
     const Canvas_Object_t *self = (const Canvas_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_CANVAS);
-    const char *mode = LUAX_STRING(L, 2); // FIXME: move `mode` as last optional argument.
+    _Draw_Mode_t mode = LUAX_ENUM(L, 2, _draw_modes); // FIXME: move `mode` as last optional argument.
     int x = LUAX_INTEGER(L, 3);
     int y = LUAX_INTEGER(L, 4);
     size_t width = LUAX_UNSIGNED(L, 5);
     size_t height = LUAX_UNSIGNED(L, 6);
     GL_Pixel_t index = (GL_Pixel_t)LUAX_UNSIGNED_RANGE(L, 7, 0, GL_PALETTE_LAST_INDEX);
 
-    if (mode[0] == 'f') {
+    if (mode == DRAW_MODE_FILL) {
         GL_context_filled_rectangle(self->context, (GL_Rectangle_t){ .x = x, .y = y, .width = width, .height = height }, index);
     } else {
         const int x0 = x;
@@ -450,7 +462,7 @@ static int canvas_circle_6osnnnn_0(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
     LUAX_SIGNATURE_END
     const Canvas_Object_t *self = (const Canvas_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_CANVAS);
-    const char *mode = LUAX_STRING(L, 2);
+    _Draw_Mode_t mode = LUAX_ENUM(L, 2, _draw_modes);
     int cx = LUAX_INTEGER(L, 3);
     int cy = LUAX_INTEGER(L, 4);
     size_t radius = LUAX_UNSIGNED(L, 5);
@@ -459,7 +471,7 @@ static int canvas_circle_6osnnnn_0(lua_State *L)
     if (radius < 1) { // Null radius, just a point regardless mode!
         GL_context_point(self->context, (GL_Point_t){ .x = cx, .y = cy }, index);
     } else
-    if (mode[0] == 'f') {
+    if (mode == DRAW_MODE_FILL) {
         GL_context_filled_circle(self->context, (GL_Point_t){ .x = cx, .y = cy }, radius, index);
     } else {
         GL_context_circle(self->context, (GL_Point_t){ .x = cx, .y = cy }, radius, index);
