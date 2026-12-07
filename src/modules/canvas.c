@@ -1173,6 +1173,28 @@ static int canvas_tile_v_0(lua_State *L)
     LUAX_OVERLOAD_END
 }
 
+typedef enum _Flush_Mode_e {
+    FLUSH_MODE_PLAIN,
+    FLUSH_MODE_SCALE,
+    FLUSH_MODE_SCALE_ROTATE,
+    _Flush_Mode_t_CountOf
+} _Flush_Mode_t;
+
+static const char *_flush_modes[_Flush_Mode_t_CountOf + 1] = {
+    "plain",
+    "scale",
+    "scale-rotate",
+    NULL
+};
+
+typedef void (*_Flush_Func_t)(const GL_Queue_t *queue, const GL_Context_t *context);
+
+static const _Flush_Func_t _flush_funcs[_Flush_Mode_t_CountOf] = {
+    GL_queue_blit,
+    GL_queue_blit_s,
+    GL_queue_blit_sr
+};
+
 // TODO: are sprite-batches useful? Profile it...
 static int canvas_flush_3ooS_0(lua_State *L)
 {
@@ -1183,21 +1205,11 @@ static int canvas_flush_3ooS_0(lua_State *L)
     LUAX_SIGNATURE_END
     const Canvas_Object_t *self = (const Canvas_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_CANVAS);
     const Batch_Object_t *batch = (const Batch_Object_t *)LUAX_OBJECT(L, 2, OBJECT_TYPE_BATCH);
-    const char *mode = LUAX_OPTIONAL_STRING(L, 3, "fast");
+    _Flush_Mode_t mode = LUAX_OPTIONAL_ENUM(L, 3, _flush_modes, FLUSH_MODE_PLAIN);
 
     const GL_Queue_t *queue = batch->queue;
     const GL_Context_t *context = self->context;
-    if (mode[0] == 'f') { // FIXME: translate all these into map-lookups?
-        GL_queue_blit(queue, context);
-    } else
-    if (mode[0] == 's') {
-        GL_queue_blit_s(queue, context);
-    } else
-    if (mode[0] == 'c') {
-        GL_queue_blit_sr(queue, context);
-    } else {
-        return luaL_error(L, "unknown mode `%s`", mode);
-    }
+    _flush_funcs[mode](queue, context);
 
     return 0;
 }
