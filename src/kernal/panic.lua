@@ -95,7 +95,7 @@ function Panic:render(_)
   if on then
     local rectangle = self.rectangle
     for i = 0, STROKE - 1 do
-      canvas:rectangle("line",
+      canvas:rectangle("stroke",
         rectangle.x + i, rectangle.y + i,
         rectangle.width - (i * 2), rectangle.height - (i * 2),
         FOREGROUND_INDEX)
