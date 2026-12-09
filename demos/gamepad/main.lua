@@ -111,7 +111,7 @@ local function draw_stick(canvas, cx, cy, radius, _, _, angle, magnitude, presse
   if pressed then
     canvas:circle("fill", cx, cy, radius, 2)
   end
-  canvas:circle("line", cx, cy, radius, 1)
+  canvas:circle("stroke", cx, cy, radius, 1)
   canvas:line(cx, cy, cx + dx, cy + dy, 3)
 end
 
@@ -119,7 +119,7 @@ local function draw_trigger(canvas, cx, cy, radius, magnitude)
   if magnitude > 0.0 then
     canvas:circle("fill", cx, cy, magnitude * radius, 2)
   end
-  canvas:circle("line", cx, cy, radius, 1)
+  canvas:circle("stroke", cx, cy, radius, 1)
 end
 
 function Main:render(_)

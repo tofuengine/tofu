@@ -99,7 +99,7 @@ function Main:render(_) -- ratio
     local cx, cy = 8, 32
     for r = 0, 12 do
       canvas:circle("fill", cx, cy, r, FOREGROUND)
-      canvas:circle("line", cx, cy + 64, r, FOREGROUND)
+      canvas:circle("stroke", cx, cy + 64, r, FOREGROUND)
       cx = cx + 2 * r + 8
     end
 
@@ -126,7 +126,7 @@ function Main:render(_) -- ratio
     local x2 = ((math.cos(System.time() * 0.832) + 1.0) * 0.5) * WIDTH
     local y2 = ((math.sin(System.time() * 0.123) + 1.0) * 0.5) * HEIGHT
     canvas:triangle("fill", x0, y0, x1, y1, x2, y2, 2)
-    canvas:triangle("line", x0, y0, x1, y1, x2, y2, 7)
+    canvas:triangle("stroke", x0, y0, x1, y1, x2, y2, 7)
     state:push()
       state:shift(1, 15)
       canvas:write(x0, y0, FONT, "v0", "center", "middle")
@@ -137,16 +137,16 @@ function Main:render(_) -- ratio
     local x = ((math.cos(System.time() * 0.125) + 1.0) * 0.5) * WIDTH
     local y = ((math.cos(System.time() * 0.342) + 1.0) * 0.5) * HEIGHT
     canvas:square("fill", x, y, 75, 2)
-    canvas:square("line", 96, 96, 64, 2)
+    canvas:square("stroke", 96, 96, 64, 2)
   elseif self.mode == 5 then
     local cx = WIDTH * 0.5
     local cy = HEIGHT * 0.5
     canvas:circle("fill", cx, cy, 50, 3)
-    canvas:circle("line", cx, cy, 50, 4)
+    canvas:circle("stroke", cx, cy, 50, 4)
   elseif self.mode == 6 then
     local cx = WIDTH * 0.5
     local cy = HEIGHT * 0.5
-    canvas:circle("line", cx, cy, 50, 4)
+    canvas:circle("stroke", cx, cy, 50, 4)
     canvas:circle("fill", cx, cy, 50, 3)
   elseif self.mode == 7 then
     local cx = ((math.cos(System.time() * 0.125) + 1.0) * 0.5) * WIDTH
@@ -157,7 +157,7 @@ function Main:render(_) -- ratio
     local cx = ((math.cos(System.time() * 0.125) + 1.0) * 0.5) * WIDTH
     local cy = ((math.cos(System.time() * 0.342) + 1.0) * 0.5) * HEIGHT
     local r = ((math.sin(System.time() * 0.184) + 1.0) * 0.5) * 63 + 1
-    canvas:circle("line", cx, cy, r, 7)
+    canvas:circle("stroke", cx, cy, r, 7)
   elseif self.mode == 9 then
     local colors = { 13, 11, 9, 7, 5, 3, 1 }
     local y = (math.sin(System.time()) + 1.0) * 0.5 * HEIGHT
@@ -169,8 +169,8 @@ function Main:render(_) -- ratio
   elseif self.mode == 10 then
     canvas:point(4, 4, 1)
     canvas:line(8, 8, 32, 32, 2)
-    canvas:rectangle("line", 4, 23, 8, 8, 3)
-    canvas:triangle("line", 150, 150, 50, 250, 250, 250, 3)
+    canvas:rectangle("stroke", 4, 23, 8, 8, 3)
+    canvas:triangle("stroke", 150, 150, 50, 250, 250, 250, 3)
     canvas:rectangle("fill", 4, 12, 8, 8, 3)
   end
 
