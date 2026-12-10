@@ -37,22 +37,39 @@
 //       memory-efficient implementation.
 //       Also, supporting runtime palette remapping complicated quite a bit the
 //       final game code. So, we devised a custom image format, optimized for
-//       loading times and memory usage. The color remapping need to be done
+//       loading times and memory usage. The color remapping needs to be done
 //       "offline" with `imagen`. This is realistic, as in a game typically we
 //       don't want really that much level of freedom (the palette is chosen
 //       carefully by the pixel-artist).
 
-#define IMG_MAGIC "TOFUIMG!"
-#define IMG_MAGIC_SIZE 8
+#define _IMG_MAGIC "TOFUIMG!"
+#define _IMG_MAGIC_SIZE 8
 
 #pragma pack(push, 1)
 typedef struct _img_header_s {
-    uint8_t magic[IMG_MAGIC_SIZE]; // "TOFUIMG!"
+    uint8_t magic[_IMG_MAGIC_SIZE]; // "TOFUIMG!"
     uint16_t width; // Width of the image in pixels (0-65535)
     uint16_t height; // Height of the image in pixels (0-65535)
     uint8_t palette[IMG_PALETTE_MAX_COLORS * 3]; // Max 128 RGB entries
 } _img_header_t;
 #pragma pack(pop)
+
+static bool _header_is_valid(const _img_header_t *header)
+{
+    if (memcmp(header->magic, _IMG_MAGIC, _IMG_MAGIC_SIZE) != 0) {
+        LOG_E("image header has invalid magic");
+        return false;
+    }
+    if (header->width == 0 || header->height == 0) {
+        LOG_E("image header has invalid dimensions");
+        return false;
+    }
+    if (header->width > IMG_WIDTH_MAX || header->height > IMG_HEIGHT_MAX) {
+        LOG_E("image header has too big dimensions");
+        return false;
+    }
+    return true;
+}
 
 bool image_decode_from_callbacks(const image_io_callbacks_t *io_callbacks, void *io_user_data,
                                  const image_decode_callbacks_t *decode_callbacks, void *decode_user_data)
@@ -63,7 +80,7 @@ bool image_decode_from_callbacks(const image_io_callbacks_t *io_callbacks, void 
         LOG_E("can't read image header");
         goto error_exit;
     }
-    if (memcmp(header.magic, IMG_MAGIC, IMG_MAGIC_SIZE) != 0) {
+    if (!_header_is_valid(&header)) {
         LOG_E("invalid image header");
         goto error_exit;
     }
@@ -119,7 +136,7 @@ bool image_encode_to_callbacks(const image_io_callbacks_t *io_callbacks, void *i
     }
 
     _img_header_t header = (_img_header_t){
-            .magic = IMG_MAGIC,
+            .magic = _IMG_MAGIC,
             .width = (uint16_t)width,
             .height = (uint16_t)height,
             .palette = { 0 }

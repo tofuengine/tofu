@@ -56,6 +56,11 @@
 #define IMG_PIXEL_TO_PALETTE_INDEX(pixel) ((pixel) & 0x7F)
 #define IMG_PIXEL_IS_TRANSPARENT(pixel) (((pixel) & 0x80) != 0)
 
+// We limit the maximum image size to 8192x8192 pixels, which is more than
+// enough for a practical point of view.
+#define IMG_WIDTH_MAX 8192
+#define IMG_HEIGHT_MAX 8192
+
 typedef struct image_io_callbacks_s {
     size_t (*read)(void *user_data, void *buffer, size_t bytes_to_read);
     size_t (*write)(void *user_data, const void *buffer, size_t bytes_to_write);
