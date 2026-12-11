@@ -421,16 +421,16 @@ Typically we convert the string value to an `enum` (integer) value. We conventio
 
 ```c
 // In the `input.h` file, the enumeration is defined as such.
-typedef enum Input_Controller_Sticks_e {
-    Input_Controller_Sticks_t_First = 0,
-    INPUT_CONTROLLER_STICK_LEFT = Input_Controller_Sticks_t_First,
+typedef enum Input_Controller_Stick_e {
+    Input_Controller_Stick_t_First = 0,
+    INPUT_CONTROLLER_STICK_LEFT = Input_Controller_Stick_t_First,
     INPUT_CONTROLLER_STICK_RIGHT,
-    Input_Controller_Sticks_t_Last = INPUT_CONTROLLER_STICK_RIGHT,
-    Input_Controller_Sticks_t_CountOf
-} Input_Controller_Sticks_t;
+    Input_Controller_Stick_t_Last = INPUT_CONTROLLER_STICK_RIGHT,
+    Input_Controller_Stick_t_CountOf
+} Input_Controller_Stick_t;
 
 // Later, in the `controller.c` file, we are defining this mapping.
-static const char *_sticks[Input_Controller_Sticks_t_CountOf + 1] = {
+static const char *_sticks[Input_Controller_Stick_t_CountOf + 1] = {
     "left",
     "right",
     NULL
