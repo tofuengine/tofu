@@ -281,8 +281,8 @@ static int world_remove_2oo_0(lua_State *L)
     World_Object_t *self = (World_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_WORLD);
     const Body_Object_t *body = (const Body_Object_t *)LUAX_OBJECT(L, 2, OBJECT_TYPE_BODY);
 
-#if defined(TOFU_CORE_DEFENSIVE_CHECKS)
     int index = hmgeti(self->entries, body);
+#if defined(TOFU_CORE_DEFENSIVE_CHECKS)
     if (index == -1) {
         luaL_error(L, "body %p not in world %p", body, self);
     }
