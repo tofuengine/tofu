@@ -261,7 +261,6 @@ static int program_color_6onnnnN_0(lua_State *L)
     return 0;
 }
 
-#if !defined(LUAX_ARITY_OVERLOAD_ONLY)
 static int program_shift_3otN_0(lua_State *L)
 {
     LUAX_SIGNATURE_BEGIN(L)
@@ -303,7 +302,6 @@ static int program_shift_4onnN_0(lua_State *L)
 
     return 0;
 }
-#endif  /* defined(LUAX_ARITY_OVERLOAD_ONLY) */
 
 static int program_shift_v_0(lua_State *L)
 {
