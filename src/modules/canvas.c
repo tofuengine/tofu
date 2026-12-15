@@ -340,20 +340,19 @@ static int canvas_polyline_3otn_0(lua_State *L)
     int vertices_table = LUAX_TABLE(L, 2);
     GL_Pixel_t index = (GL_Pixel_t)LUAX_UNSIGNED_RANGE(L, 3, 0, GL_PALETTE_LAST_INDEX);
 
-    GL_Point_t *vertices = _fetch(L, vertices_table);
-
-    size_t count = arrlenu(vertices);
 #if defined(TOFU_CORE_DEFENSIVE_CHECKS)
-    if (count < 2) {
-        arrfree(vertices);
-        return luaL_error(L, "polyline requires al least 2 points (provided %d)", count);
+    size_t coordinates = lua_rawlen(L, vertices_table);
+    if (coordinates < 4) {
+        return luaL_error(L, "polyline requires al least 4 coordinates (provided %d)", coordinates);
     }
-    if (count % 2 != 0) {
-        arrfree(vertices);
-        return luaL_error(L, "polyline requires an even number of coordinates (provided %d)", count);
+    if (coordinates % 2 != 0) {
+        return luaL_error(L, "polyline requires an even number of coordinates (provided %d)", coordinates);
     }
 #endif /* defined(TOFU_CORE_DEFENSIVE_CHECKS) */
 
+    GL_Point_t *vertices = _fetch(L, vertices_table);
+
+    size_t count = arrlenu(vertices);
     GL_context_polyline(self->context, vertices, count, index);
 
     arrfree(vertices);
