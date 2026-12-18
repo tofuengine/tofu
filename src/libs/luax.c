@@ -334,8 +334,19 @@ int luaX_insisttable(lua_State *L, const char *name)
 int luaX_newmodule(lua_State *L, luaX_Script script, const luaL_Reg *f, const luaX_Const *c, int nup, const char *name)
 {
     if (script.data && script.size > 0) {
-        luaL_loadbuffer(L, script.data, script.size, script.name);
+        int top = lua_gettop(L); // Store the stack top before loading the script, so we can check if the script returned a single table.
+
+        int result = luaL_loadbuffer(L, script.data, script.size, script.name);
+        if (result != LUA_OK) {
+            lua_error(L);
+        }
+
         lua_pcall(L, 0, LUA_MULTRET, 0); // Just the export table is returned.
+
+        if (lua_gettop(L) != top + 1 || !lua_istable(L, -1)) {
+            return luaL_error(L, "module `%s` must return exactly one table", script.name);
+        }
+
         if (name) {
             // Partially taken from `luaL_newmetatable()` in order to use the script return value (the export table)
             // as metatable (see https://www.lua.org/pil/28.2.html).
