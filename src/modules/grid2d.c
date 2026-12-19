@@ -45,6 +45,8 @@
 #include <libs/stb.h>
 #include <systems/interpreter.h>
 
+#define _MAX_GRID_DIMENSION 8192
+
 static int grid2d_new_3nnT_1o(lua_State *L);
 static int grid2d_gc_1o_0(lua_State *L);
 static int grid2d_size_1o_2nn(lua_State *L);
@@ -88,8 +90,8 @@ static int grid2d_new_3nnT_1o(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
         LUAX_SIGNATURE_OPTIONAL(LUA_TTABLE)
     LUAX_SIGNATURE_END
-    size_t width = LUAX_UNSIGNED(L, 1);
-    size_t height = LUAX_UNSIGNED(L, 2);
+    size_t width = LUAX_UNSIGNED_RANGE(L, 1, 1, _MAX_GRID_DIMENSION); // TODO: We should document this limit.
+    size_t height = LUAX_UNSIGNED_RANGE(L, 2, 1, _MAX_GRID_DIMENSION);
     int data_table = LUAX_OPTIONAL_TABLE(L, 3, LUAX_NIL_TABLE);
 
     size_t data_size = width * height;
