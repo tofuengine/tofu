@@ -223,12 +223,6 @@ static int grid2d_peek_2on_1n(lua_State *L)
     const Grid_Object_t *self = (const Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
     size_t offset = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->data_size - 1);
 
-#if defined(TOFU_CORE_DEFENSIVE_CHECKS)
-    if (offset >= self->data_size) {
-        return luaL_error(L, "offset %d is out of range (0, %d)", offset, self->data_size);
-    }
-#endif  /* defined(TOFU_CORE_DEFENSIVE_CHECKS) */
-
     Grid_Object_Value_t value = self->data[offset];
 
     lua_pushnumber(L, (lua_Number)value);
@@ -246,15 +240,6 @@ static int grid2d_peek_3onn_1n(lua_State *L)
     const Grid_Object_t *self = (const Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
     size_t column = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->width - 1);
     size_t row = LUAX_UNSIGNED_RANGE(L, 3, 0, (int)self->height - 1);
-
-#if defined(TOFU_CORE_DEFENSIVE_CHECKS)
-    if (column >= self->width) {
-        return luaL_error(L, "column %d is out of range (0, %d)", column, self->width);
-    } else
-    if (row >= self->height) {
-        return luaL_error(L, "row %d is out of range (0, %d)", row, self->height);
-    }
-#endif  /* defined(TOFU_CORE_DEFENSIVE_CHECKS) */
 
     Grid_Object_Value_t value = self->data[row * self->width + column];
 
@@ -282,12 +267,6 @@ static int grid2d_poke_3onn_0(lua_State *L)
     size_t offset = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->data_size - 1);
     Grid_Object_Value_t value = (Grid_Object_Value_t)LUAX_NUMBER(L, 3);
 
-#if defined(TOFU_CORE_DEFENSIVE_CHECKS)
-    if (offset >= self->data_size) {
-        return luaL_error(L, "offset %d is out of range [0, %d)", offset, self->data_size);
-    }
-#endif  /* defined(TOFU_CORE_DEFENSIVE_CHECKS) */
-
     self->data[offset] = value;
 
     return 0;
@@ -305,15 +284,6 @@ static int grid2d_poke_4onnn_0(lua_State *L)
     size_t column = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->width - 1);
     size_t row = LUAX_UNSIGNED_RANGE(L, 3, 0, (int)self->height - 1);
     Grid_Object_Value_t value = (Grid_Object_Value_t)LUAX_NUMBER(L, 4);
-
-#if defined(TOFU_CORE_DEFENSIVE_CHECKS)
-    if (column >= self->width) {
-        return luaL_error(L, "column %d is out of range [0, %d)", column, self->width);
-    } else
-    if (row >= self->height) {
-        return luaL_error(L, "row %d is out of range [0, %d)", row, self->height);
-    }
-#endif  /* defined(TOFU_CORE_DEFENSIVE_CHECKS) */
 
     self->data[row * self->width + column] = value;
 
