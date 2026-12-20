@@ -221,7 +221,7 @@ static int grid2d_peek_2on_1n(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
     LUAX_SIGNATURE_END
     const Grid_Object_t *self = (const Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
-    size_t offset = LUAX_UNSIGNED_RANGE(L, 2, 0, self->data_size);
+    size_t offset = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->data_size - 1);
 
 #if defined(TOFU_CORE_DEFENSIVE_CHECKS)
     if (offset >= self->data_size) {
@@ -244,8 +244,8 @@ static int grid2d_peek_3onn_1n(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
     LUAX_SIGNATURE_END
     const Grid_Object_t *self = (const Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
-    size_t column = LUAX_UNSIGNED_RANGE(L, 2, 0, self->width);
-    size_t row = LUAX_UNSIGNED_RANGE(L, 3, 0, self->height);
+    size_t column = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->width - 1);
+    size_t row = LUAX_UNSIGNED_RANGE(L, 3, 0, (int)self->height - 1);
 
 #if defined(TOFU_CORE_DEFENSIVE_CHECKS)
     if (column >= self->width) {
@@ -279,7 +279,7 @@ static int grid2d_poke_3onn_0(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
     LUAX_SIGNATURE_END
     Grid_Object_t *self = (Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
-    size_t offset = LUAX_UNSIGNED_RANGE(L, 2, 0, self->data_size);
+    size_t offset = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->data_size - 1);
     Grid_Object_Value_t value = (Grid_Object_Value_t)LUAX_NUMBER(L, 3);
 
 #if defined(TOFU_CORE_DEFENSIVE_CHECKS)
@@ -302,8 +302,8 @@ static int grid2d_poke_4onnn_0(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TNUMBER)
     LUAX_SIGNATURE_END
     Grid_Object_t *self = (Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
-    size_t column = LUAX_UNSIGNED_RANGE(L, 2, 0, self->width);
-    size_t row = LUAX_UNSIGNED_RANGE(L, 3, 0, self->height);
+    size_t column = LUAX_UNSIGNED_RANGE(L, 2, 0, (int)self->width - 1);
+    size_t row = LUAX_UNSIGNED_RANGE(L, 3, 0, (int)self->height - 1);
     Grid_Object_Value_t value = (Grid_Object_Value_t)LUAX_NUMBER(L, 4);
 
 #if defined(TOFU_CORE_DEFENSIVE_CHECKS)
@@ -380,8 +380,8 @@ static int grid2d_process_2of_0(lua_State *L)
             lua_pushnumber(L, (lua_Number)*(ptr++));
             Interpreter_call(interpreter, 3, 3);
 
-            size_t dcolumn = LUAX_UNSIGNED(L, -3);
-            size_t drow = LUAX_UNSIGNED(L, -2);
+            size_t dcolumn = LUAX_UNSIGNED_RANGE(L, -3, 0, (int)width - 1);
+            size_t drow = LUAX_UNSIGNED_RANGE(L, -2, 0, (int)height - 1);
             Grid_Object_Value_t dvalue = (Grid_Object_Value_t)LUAX_NUMBER(L, -1);
             data[drow * width + dcolumn] = dvalue;
 
