@@ -97,7 +97,7 @@ static int grid2d_new_3nnT_1o(lua_State *L)
     size_t data_size = width * height;
     Grid_Object_Value_t *data = malloc(sizeof(Grid_Object_Value_t) * data_size);
     if (!data) {
-        return luaL_error(L, "can't allocate %dx%d grid", width, height);
+        return luaL_error(L, "can't allocate %dx%d grid", (int)width, (int)height);
     }
 
     Grid_Object_t *self = (Grid_Object_t *)udt_newobject(L, sizeof(Grid_Object_t), &(Grid_Object_t){
@@ -110,7 +110,7 @@ static int grid2d_new_3nnT_1o(lua_State *L)
     if (data_table != LUAX_NIL_TABLE) {
         size_t length = lua_rawlen(L, data_table);
         if (length > data_size) {
-            return luaL_error(L, "table is too long for grid data (table has %d items, but grid data-size is %d)", length, data_size);
+            return luaL_error(L, "table is too long for grid data (table has %d items, but grid data-size is %d)", (int)length, (int)data_size);
         }
 
         Grid_Object_Value_t *ptr = data;
@@ -171,7 +171,7 @@ static int grid2d_fill_2ot_0(lua_State *L)
 #if defined(TOFU_CORE_DEFENSIVE_CHECKS)
     size_t length = lua_rawlen(L, data_table);
     if (length > self->data_size) {
-        return luaL_error(L, "table is too long for grid data (table has %d items, but grid data-size is %d)", length, self->data_size);
+        return luaL_error(L, "table is too long for grid data (table has %d items, but grid data-size is %d)", (int)length, (int)self->data_size);
     }
 #endif  /* defined(TOFU_CORE_DEFENSIVE_CHECKS) */
 
