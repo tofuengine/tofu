@@ -42,6 +42,12 @@
 #include <stdarg.h>
 #include <string.h>
 
+#if defined(DEBUG)
+    #define _LOG_LEVEL LOG_LEVELS_ALL
+#else   /* defined(DEBUG) */
+    #define _LOG_LEVEL LOG_LEVELS_ERROR
+#endif  /* defined(DEBUG) */
+
 #if PLATFORM_ID == PLATFORM_LINUX
     #define _USE_COLORS
 #endif
@@ -108,17 +114,13 @@ static void _write(Log_Levels_t level, const char *tag, const char *text, va_lis
 
 extern void Log_initialize(void)
 {
-#if defined(DEBUG)
-    _level = LOG_LEVELS_ALL;
-#else   /* defined(DEBUG) */
-    _level = LOG_LEVELS_ERROR;
-#endif  /* defined(DEBUG) */
+    _level = LOG_LEVELS_NONE;
     _stream = stderr;
 }
 
 extern void Log_configure(bool enabled, FILE *stream)
 {
-    _level = enabled ? LOG_LEVELS_ALL : LOG_LEVELS_NONE;
+    _level = enabled ? _LOG_LEVEL : LOG_LEVELS_NONE;
     _stream = stream ? _stream : stderr;
 }
 
