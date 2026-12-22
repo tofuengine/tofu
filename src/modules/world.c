@@ -121,6 +121,11 @@ static inline void _release(lua_State *L, World_Object_t *world)
     for (size_t i = 0; i < hmlenu(world->entries); ++i) {
         World_Object_Entry_t *entry = &world->entries[i];
 
+        const Body_Object_t *body = entry->key;
+        cpSpace *space = world->space;
+        cpSpaceRemoveShape(space, body->shape);
+        cpSpaceRemoveBody(space, body->body);
+
         luaX_Reference reference = entry->value;
         luaX_unref(L, reference);
     }
@@ -308,9 +313,6 @@ static int world_clear_1o_0(lua_State *L)
         LUAX_SIGNATURE_REQUIRED(LUA_TOBJECT)
     LUAX_SIGNATURE_END
     World_Object_t *self = (World_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_WORLD);
-
-    cpSpaceDestroy(self->space);
-    LOG_D("world space %p destroyed", self->space);
 
     _release(L, self);
     LOG_D("world %p entries cleared", self);
