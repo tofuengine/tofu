@@ -347,8 +347,15 @@ bool Interpreter_boot(Interpreter_t *interpreter, const void *userdatas[])
     //   [n] Fn
     //
     LUAX_STACK_BEGIN(interpreter->state)
-    luaL_loadstring(interpreter->state, _kickstart_lua);
-    int result = _raw_call(interpreter->state, 0, 1);
+    int result = luaL_loadstring(interpreter->state, _kickstart_lua);
+    if (result != LUA_OK) {
+        // In case of an error, the error message is already on the stack.
+        // We log it and pop it.
+        LOG_F("can't compile boot script: %s", lua_tostring(interpreter->state, -1));
+        lua_pop(interpreter->state, 1);
+        goto error_exit;
+    }
+    result = _raw_call(interpreter->state, 0, 1);
     if (result != LUA_OK) {
         LOG_F("can't load boot script");
         goto error_exit;
