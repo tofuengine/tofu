@@ -227,10 +227,12 @@ static inline int _raw_call(lua_State *L, int nargs, int nresults)
 #if defined(TOFU_INTERPRETER_PROTECTED_CALLS)
     int result = lua_pcall(L, nargs, nresults, _TRACEBACK_STACK_INDEX);
     if (result != LUA_OK) {
-        LOG_E("error #%d in call: %s", result, lua_tostring(L, -1));
-        return luaL_error(L, "error #%d in call: %s", result, lua_tostring(L, -1));
+        const char *message = lua_tostring(L, -1);
+        LOG_E("error #%d in call: %s", result, message ? message : "<no message>");
+
+        lua_pop(L, 1); // Pop the error message, we are handling just the result to the method call.
     }
-    return LUA_OK;
+    return result;
 #else   /* defined(TOFU_INTERPRETER_PROTECTED_CALLS) */
     lua_call(L, nargs, nresults);
     return LUA_OK;
