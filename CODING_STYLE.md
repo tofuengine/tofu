@@ -381,6 +381,19 @@ However, while perfectly coherent this might end up being a bit "obscure" in ter
 
 Basically, the `new()` methods and somehow "private".
 
+### Lua Code Calling Conventions
+
+We establish the following general convention throughout the engine code
+
+| Calling context | Function |
+|---|---|
+| Engine entering Lua | `_raw_call()` (`lua_pcall()`, internally) |
+| Native binding invoking a synchronous Lua callback | `lua_call()` |
+| Native binding requiring local error recovery or mandatory cleanup | `lua_pcall()` |
+| Hybrid module executing its Lua implementation | `lua_call()` under enclosing protection |
+
+This very same reasoning can be found in `luaX_newmodule()`.
+
 ### Stack Cleaning Policies
 
 When a function exposes in its signature the idiomatic `int nup` argument to indicate the amount of upvalues passed to the callee we adopt the *callee clears the stack* policy. This is the usual Lua way of doing it and it means that in the following situation

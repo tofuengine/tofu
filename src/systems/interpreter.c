@@ -33,6 +33,17 @@
 
 #include <stdint.h>
 
+// For the C-to-Lua calls, we are following these rules:
+//   - `lua_pcall()` is used for every engine entry-point calls (e.g. calling
+//     the `update()` method), both debug and release builds.
+//   - `lua_call()` is used for calls that are side-effects or original Lua
+//     calls that go back to Lua (e.g. calling a callback method), both debug
+//     and release builds.
+//   - the debug boot script uses `xpcall()` to handle failures and display the
+//     failure state in the "panic screen".
+//   - the release boot script doesn't trap the error, allowing the engine to
+//     terminate gracefully on any failure.
+
 #if defined(TOFU_INTERPRETER_PROTECTED_CALLS)
     #define _TRACEBACK_STACK_INDEX 1
     #define _OBJECT_STACK_INDEX    (_TRACEBACK_STACK_INDEX + 1)
