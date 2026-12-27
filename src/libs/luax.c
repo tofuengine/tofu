@@ -179,6 +179,9 @@ void *luaX_newobject(lua_State *L, size_t size, const void *state, int type, con
     return self;
 }
 
+// Unless LUAX_DEFENSIVE_CHECKS is enabled, the caller must
+// provide a valid userdata containing a luaX_Object header.
+// The function verifies the object magic and type.
 int luaX_isobject(lua_State *L, int idx, int type)
 {
     const luaX_Object *object = (const luaX_Object *)lua_touserdata(L, idx);
