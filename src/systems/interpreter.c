@@ -438,17 +438,6 @@ bool Interpreter_render(const Interpreter_t *interpreter, float ratio)
     return result;
 }
 
-bool Interpreter_call(const Interpreter_t *interpreter, int nargs, int nresults)
-{
-    bool result;
-
-    LUAX_STACK_BEGIN(interpreter->state)
-    result = _raw_call(interpreter->state, nargs, nresults) == LUA_OK;
-    LUAX_STACK_END(interpreter->state, 0)
-
-    return result;
-}
-
 bool Interpreter_collect(const Interpreter_t *interpreter)
 {
     // If the GC is currently running we don't interfere with its work and let

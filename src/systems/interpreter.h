@@ -65,8 +65,6 @@ extern bool Interpreter_shutdown(Interpreter_t *interpreter);
 extern bool Interpreter_update(Interpreter_t *interpreter, float delta_time);
 extern bool Interpreter_render(const Interpreter_t *interpreter, float ratio);
 
-extern bool Interpreter_call(const Interpreter_t *interpreter, int nargs, int nresults);
-
 extern bool Interpreter_collect(const Interpreter_t *interpreter);
 
 extern size_t Interpreter_stats(const Interpreter_t *interpreter);
