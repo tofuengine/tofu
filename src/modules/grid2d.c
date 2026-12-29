@@ -307,8 +307,6 @@ static int grid2d_scan_2of_0(lua_State *L)
     const Grid_Object_t *self = (const Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
     int callback_index = LUAX_FUNCTION(L, 2);
 
-    const Interpreter_t *interpreter = (const Interpreter_t *)udt_get_userdata(L, USERDATA_INTERPRETER);
-
     const Grid_Object_Value_t *data = self->data;
 
     for (size_t row = 0; row < self->height; ++row) {
@@ -317,7 +315,7 @@ static int grid2d_scan_2of_0(lua_State *L)
             lua_pushinteger(L, (lua_Integer)column);
             lua_pushinteger(L, (lua_Integer)row);
             lua_pushnumber(L, (lua_Number)*(data++));
-            Interpreter_call(interpreter, 3, 0);
+            lua_call(L, 3, 0);
         }
     }
 
@@ -333,8 +331,6 @@ static int grid2d_process_2of_0(lua_State *L)
     Grid_Object_t *self = (Grid_Object_t *)LUAX_OBJECT(L, 1, OBJECT_TYPE_GRID);
     int callback_index = LUAX_FUNCTION(L, 2);
 
-    const Interpreter_t *interpreter = (const Interpreter_t *)udt_get_userdata(L, USERDATA_INTERPRETER);
-
     Grid_Object_Value_t *data = self->data;
 
     const size_t width = self->width;
@@ -348,7 +344,7 @@ static int grid2d_process_2of_0(lua_State *L)
             lua_pushinteger(L, (lua_Integer)column);
             lua_pushinteger(L, (lua_Integer)row);
             lua_pushnumber(L, (lua_Number)*(ptr++));
-            Interpreter_call(interpreter, 3, 3);
+            lua_call(L, 3, 3);
 
             size_t dcolumn = LUAX_UNSIGNED_RANGE(L, -3, 0, (int)width - 1);
             size_t drow = LUAX_UNSIGNED_RANGE(L, -2, 0, (int)height - 1);
