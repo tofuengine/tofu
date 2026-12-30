@@ -480,7 +480,6 @@ static int canvas_circle_6osnnnn_0(lua_State *L)
 }
 
 typedef struct Canvas_Scan_Closure_s {
-    const Interpreter_t *interpreter;
     lua_State *L;
     int index;
 } Canvas_Scan_Closure_t;
@@ -494,7 +493,7 @@ static GL_Pixel_t _scan_callback(void *user_data, GL_Point_t position, GL_Pixel_
     lua_pushinteger(closure->L, (lua_Integer)position.x);
     lua_pushinteger(closure->L, (lua_Integer)position.y);
     lua_pushinteger(closure->L, (lua_Integer)index);
-    Interpreter_call(closure->interpreter, 3, 1);
+    lua_call(closure->L, 3, 1); // Note: this is a callback call, we will propagate any error the `_raw_call()`.
 
     GL_Pixel_t pixel = (GL_Pixel_t)LUAX_UNSIGNED(closure->L, -1);
 
@@ -520,10 +519,8 @@ static int canvas_scan_6ofNNNN_0(lua_State *L)
     size_t width = LUAX_OPTIONAL_UNSIGNED(L, 5, self->context->surface->width);
     size_t height = LUAX_OPTIONAL_UNSIGNED(L, 6, self->context->surface->height);
 
-    const Interpreter_t *interpreter = (const Interpreter_t *)udt_get_userdata(L, USERDATA_INTERPRETER);
-
     GL_context_scan(self->context, (GL_Rectangle_t){ .x = x, .y = y, .width = width, .height = height },
-        _scan_callback, &(Canvas_Scan_Closure_t){ .interpreter = interpreter, .L = L, .index = callback_index });
+        _scan_callback, &(Canvas_Scan_Closure_t){ .L = L, .index = callback_index });
 
     return 0;
 }
@@ -537,7 +534,6 @@ static int canvas_scan_v_0(lua_State *L)
 }
 
 typedef struct Canvas_Process_Closure_s {
-    const Interpreter_t *interpreter;
     lua_State *L;
     int index;
 } Canvas_Process_Closure_t;
@@ -552,7 +548,7 @@ static GL_Pixel_t _process_callback(void *user_data, GL_Point_t position, GL_Pix
     lua_pushinteger(closure->L, (lua_Integer)position.y);
     lua_pushinteger(closure->L, (lua_Integer)from);
     lua_pushinteger(closure->L, (lua_Integer)to);
-    Interpreter_call(closure->interpreter, 4, 1);
+    lua_call(closure->L, 4, 1);
 
     GL_Pixel_t pixel = (GL_Pixel_t)LUAX_UNSIGNED(closure->L, -1);
 
@@ -584,11 +580,9 @@ static int canvas_process_9oofNNNNNN_0(lua_State *L)
     size_t width = LUAX_OPTIONAL_UNSIGNED(L, 8, image->surface->width);
     size_t height = LUAX_OPTIONAL_UNSIGNED(L, 9, image->surface->height);
 
-    const Interpreter_t *interpreter = (const Interpreter_t *)udt_get_userdata(L, USERDATA_INTERPRETER);
-
     GL_context_process(self->context, (GL_Point_t){ .x = x, .y = y },
         image->surface, (GL_Rectangle_t){ .x = ox, .y = oy, .width = width, .height = height },
-        _process_callback, &(Canvas_Process_Closure_t){ .interpreter = interpreter, .L = L, .index = callback_index });
+        _process_callback, &(Canvas_Process_Closure_t){ .L = L, .index = callback_index });
 
     return 0;
 }
