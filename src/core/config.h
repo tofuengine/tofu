@@ -505,14 +505,6 @@
 // all the memory.
 #define TOFU_INTERPRETER_GC_FULL_CYCLE
 
-// Enforces 'lua_pcall()' over (faster) 'lua_call()' when calling the scripting
-// sub-system callbacks (e.g. `update()`). This will ensure that any potential
-// error will be handled and reported with a detailed trace-back.
-//
-// Note: in the `RELEASE` build this macro is advised to be disable, as
-//       protected-calls are *slower* than raw-calls.
-#define TOFU_INTERPRETER_PROTECTED_CALLS
-
 // When this macro is defined, the main object (see the `boot-XXX.lua` files)
 // can be partially implemented (i.e. some of its method can be missing). This
 // is not the usual case, as the game API is usually fully implemented.
@@ -648,7 +640,6 @@
   #undef TOFU_GRAPHICS_REPORT_SHADERS_ERRORS
   #undef TOFU_GRAPHICS_REPORT_OPENGL_ERRORS
   #undef TOFU_GRAPHICS_PROCESSOR_DEFENSIVE_CHECKS
-  #undef TOFU_INTERPRETER_PROTECTED_CALLS
 #endif  /* defined(NDEBUG) */
 
 #endif  /* TOFU_CORE_CONFIG_H */

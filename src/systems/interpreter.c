@@ -44,14 +44,9 @@
 //   - the release boot script doesn't trap the error, allowing the engine to
 //     terminate gracefully on any failure.
 
-#if defined(TOFU_INTERPRETER_PROTECTED_CALLS)
-    #define _TRACEBACK_STACK_INDEX 1
-    #define _OBJECT_STACK_INDEX    (_TRACEBACK_STACK_INDEX + 1)
-    #define _METHOD_STACK_INDEX(m) (_OBJECT_STACK_INDEX + 1 + (m))
-#else   /* defined(TOFU_INTERPRETER_PROTECTED_CALLS) */
-    #define _OBJECT_STACK_INDEX    1
-    #define _METHOD_STACK_INDEX(m) _OBJECT_STACK_INDEX + 1 + (m)
-#endif  /* defined(TOFU_INTERPRETER_PROTECTED_CALLS) */
+#define _TRACEBACK_STACK_INDEX 1
+#define _OBJECT_STACK_INDEX    (_TRACEBACK_STACK_INDEX + 1)
+#define _METHOD_STACK_INDEX(m) (_OBJECT_STACK_INDEX + 1 + (m))
 
 #if defined(TOFU_INTERPRETER_READER_BUFFER_SIZE)
     #define _READER_CONTEXT_BUFFER_SIZE TOFU_INTERPRETER_READER_BUFFER_SIZE
@@ -127,7 +122,7 @@ static void _warning(void *ud, const char *message, int tocont)
     }
 }
 
-#if defined(TOFU_INTERPRETER_PROTECTED_CALLS) && defined(TOFU_INTERPRETER_CUSTOM_TRACEBACK)
+#if defined(TOFU_INTERPRETER_CUSTOM_TRACEBACK)
 static int _error_handler(lua_State *L)
 {
     const char *msg = lua_tostring(L, 1);
@@ -142,7 +137,7 @@ static int _error_handler(lua_State *L)
     luaL_traceback(L, L, msg, 1); /* append a standard traceback */
     return 1; /* return the traceback */
 }
-#endif  /* defined(TOFU_INTERPRETER_PROTECTED_CALLS) && defined(TOFU_INTERPRETER_CUSTOM_TRACEBACK) */
+#endif  /* defined(TOFU_INTERPRETER_CUSTOM_TRACEBACK) */
 
 // [...] Every time lua_load needs another piece of the chunk, it calls the reader, passing along its data parameter.
 // The reader must return a pointer to a block of memory with a new piece of the chunk and set size to the block size.
@@ -235,7 +230,6 @@ static bool _detect(lua_State *L, const char *methods[])
 
 static inline int _raw_call(lua_State *L, int nargs, int nresults)
 {
-#if defined(TOFU_INTERPRETER_PROTECTED_CALLS)
     int result = lua_pcall(L, nargs, nresults, _TRACEBACK_STACK_INDEX);
     if (result != LUA_OK) {
         const char *message = lua_tostring(L, -1);
@@ -244,10 +238,6 @@ static inline int _raw_call(lua_State *L, int nargs, int nresults)
         lua_pop(L, 1); // Pop the error message, we are handling just the result to the method call.
     }
     return result;
-#else   /* defined(TOFU_INTERPRETER_PROTECTED_CALLS) */
-    lua_call(L, nargs, nresults);
-    return LUA_OK;
-#endif  /* defined(TOFU_INTERPRETER_PROTECTED_CALLS) */
 }
 
 static inline int _method_call(lua_State *L, Entry_Point_Methods_t method, int nargs, int nresults)
@@ -306,9 +296,9 @@ Interpreter_t *Interpreter_create(const Storage_t *storage)
     lua_pushlightuserdata(interpreter->state, (void *)storage);
     luaX_overridesearchers(interpreter->state, _searcher, 1, true);
 
-    // If protected calls are enabled we need to have, at index `1` of the stack, the error
-    // handling function. This could be either our custom traceback *OR* Lua's default one.
-#if defined(TOFU_INTERPRETER_PROTECTED_CALLS)
+    // In order for our protected calls to work we need to have, at index `1`
+    // of the stack, the error handling function. This could be either our
+    // custom traceback *OR* Lua's default one.
 #if defined(TOFU_INTERPRETER_CUSTOM_TRACEBACK)
     lua_pushcfunction(interpreter->state, _error_handler);
 #else   /* defined(TOFU_INTERPRETER_CUSTOM_TRACEBACK) */
@@ -316,7 +306,6 @@ Interpreter_t *Interpreter_create(const Storage_t *storage)
     lua_getfield(interpreter->state, -1, "traceback");
     lua_remove(interpreter->state, -2);
 #endif  /* defined(TOFU_INTERPRETER_CUSTOM_TRACEBACK) */
-#endif  /* defined(TOFU_INTERPRETER_PROTECTED_CALLS) */
 
     return interpreter;
 
