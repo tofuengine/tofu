@@ -344,7 +344,13 @@ int luaX_newmodule(lua_State *L, luaX_Script script, const luaL_Reg *f, const lu
             lua_error(L);
         }
 
-        lua_pcall(L, 0, LUA_MULTRET, 0); // Just the export table is returned.
+        // Using multiple return values, to enforce our contract (i.e. just one table must be returned by the script).
+        // Also, we are not using `lua_pcall()` here, because we want to propagate the error to the caller (i.e. the
+        // engine itself, through a protected call while bootstrapping `boot.lua`), which will handle it according to
+        // the build configuration (i.e. DEBUG or RELEASE). In DEBUG, the boot script traps the error and prints it to
+        // the console, allowing the engine to continue running. In RELEASE, the boot script doesn't trap the error,
+        // allowing the engine to terminate gracefully on any failure.
+        lua_call(L, 0, LUA_MULTRET);
 
         if (lua_gettop(L) != top + 1 || !lua_istable(L, -1)) {
             return luaL_error(L, "module `%s` must return exactly one table", script.name);
